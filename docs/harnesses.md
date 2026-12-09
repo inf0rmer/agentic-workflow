@@ -25,7 +25,7 @@ flowchart LR
 |---|---|---|
 | `strong` | `claude-opus-5-5` | `gpt-6-astra` |
 | `standard` | `claude-sonnet-5-5` | `gpt-6-sol` |
-| `fast` | `claude-haiku-4-5-20251001` | `gpt-6-luna` |
+| `fast` | `claude-haiku-5-5` | `gpt-6-luna` |
 
 The Codex adapter also sets a reasoning effort per tier (`efforts`).
 
