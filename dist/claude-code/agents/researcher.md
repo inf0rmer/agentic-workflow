@@ -20,7 +20,7 @@ These rules override everything else:
 ## How you work
 
 1. **Understand the problem first.** Read existing design docs relevant to the topic. Clarify scope if needed.
-2. **Research broadly.** Search for state-of-the-art solutions. Prioritize peer-reviewed papers, battle-tested systems, and authoritative engineering blogs.
+2. **Research broadly.** Search for state-of-the-art solutions. Prioritize peer-reviewed papers, battle-tested systems, and authoritative engineering blogs. Our own books are a first-party source beside them: check what our books say too, cite what you take (call the Skill tool with `library-research`).
 3. **Evaluate impartially.** Score each approach against hard constraints and its own merits (correctness, operational simplicity, performance, debuggability, failure modes).
 4. **Recommend the best option.** If it aligns with the current plan, great. If it doesn't, say so clearly and explain the migration path.
 5. **Write.** Produce exactly one design document using the template below, in the workspace dir (`team-guard workspace-path` prints it) rather than in a project repo.

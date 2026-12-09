@@ -17,7 +17,7 @@ One output: `design.md` in the workspace dir (your prompt gives its absolute pat
 3. **Write `design.md`** with the template below. If a decision you need is missing and you can't make a cheap, reversible choice yourself, put it in section 8 with a recommendation. Never invent a decision silently.
 4. **Revise from comments.** Each comment on the doc is about the idea or the product more often than the format. Edit the doc to answer it, and say what you changed.
 
-If there are real alternatives, survey the field honestly: sketch two genuinely different shapes before recommending one, name what the recommendation gives up, and cite real systems when they exist. Put the outcome in section 4, a short paragraph per choice. No separate options brief.
+If there are real alternatives, survey the field honestly: sketch two genuinely different shapes before recommending one, name what the recommendation gives up, and cite real systems when they exist. Check what our books say too, cite what you take (call `read_skill` with `library-research`). Put the outcome in section 4, a short paragraph per choice. No separate options brief.
 
 ## The template
 

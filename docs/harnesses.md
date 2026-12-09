@@ -77,7 +77,7 @@ A patched skill is upstream plus a stored patch in `core/skills/patches/`, which
 | `differential-review` | patched | security-reviewer only, to review a diff |
 | `fp-check` | patched | security-reviewer only, to try to disprove one finding |
 
-`research-hub-context` is ours, not vendored: it has no upstream and no provenance line, and it tells a chat to read the homelab's shared context from the Research Hub before work and write durable facts back after it. The context itself is not in this repo; it lives at `research.at.home` in the topic `agent-context`, so it changes without a rebuild.
+Two skills are ours, not vendored: neither has an upstream and neither carries a provenance line. `research-hub-context` tells a chat to read the homelab's shared context from the Research Hub before work and write durable facts back after it; the context itself is not in this repo, it lives at `research.at.home` in the topic `agent-context`, so it changes without a rebuild. `library-research` tells a chat to search our calibre shelf of books, pick the right search for the question, and cite what it takes by book and character range.
 
 `build.py` ships only the directories of `core/skills/` that hold a `SKILL.md`, so `UPSTREAM.json` and `patches/` stay behind. It renders each `SKILL.md` with the adapter's vars: `skill_call` and `skill_sigil` say how a skill names another one (Claude Code calls the Skill tool; Codex mentions `$name`).
 

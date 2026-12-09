@@ -224,5 +224,51 @@ class TestShippedCopies(unittest.TestCase):
             self.assertIn("over %d" % (size - 1), str(cm.exception))
 
 
+class TestRoleWiring(unittest.TestCase):
+    """Both research paths reach the library through their role text, and each harness renders the
+    call in its own form."""
+
+    ROLES = ("researcher", "architect")
+
+    def test_both_research_roles_call_the_skill_with_the_placeholders(self):
+        for role in self.ROLES:
+            text = (ROOT / "core" / "roles" / ("%s.md" % role)).read_text(encoding="utf-8")
+            with self.subTest(role=role):
+                self.assertIn("{{skill_call}}", text)
+                self.assertIn("`{{skill_sigil}}library-research`", text)
+
+    def test_each_harness_renders_the_call_its_own_way(self):
+        rendered = {"claude-code": "call the Skill tool with `library-research`",
+                    "codex": "mention `$library-research`",
+                    "coder-agents": "call `read_skill` with `library-research`"}
+        paths = {"claude-code": ROOT / "dist" / "claude-code" / "agents",
+                 "codex": ROOT / "dist" / "codex" / "agents",
+                 "coder-agents": ROOT / "dist" / "coder-agents" / "skills"}
+        exts = {"claude-code": ".md", "codex": ".toml", "coder-agents": None}
+        for harness, want in rendered.items():
+            for role in self.ROLES:
+                name = "role-%s" % role if harness == "coder-agents" else role
+                path = paths[harness] / name if exts[harness] is None else paths[harness] / (name + exts[harness])
+                if exts[harness] is None:
+                    path = path / "SKILL.md"
+                with self.subTest(harness=harness, role=role):
+                    self.assertTrue(path.is_file(), path)
+                    self.assertIn(want, path.read_text(encoding="utf-8"),
+                                  "dist is stale: run ./build.py %s" % harness)
+
+    def test_the_researcher_lists_the_library_beside_the_web_in_its_research_step(self):
+        text = (ROOT / "core" / "roles" / "researcher.md").read_text(encoding="utf-8")
+        step = next(l for l in text.splitlines() if l.startswith("2. **Research broadly.**"))
+        self.assertIn("library-research", step)
+        self.assertRegex(step, r"(?i)first-party")
+        self.assertRegex(step, r"(?i)cite")
+
+    def test_the_architect_checks_the_books_during_the_field_survey(self):
+        text = (ROOT / "core" / "roles" / "architect.md").read_text(encoding="utf-8")
+        para = next(p for p in text.split("\n\n") if "survey the field honestly" in p)
+        self.assertIn("library-research", para)
+        self.assertRegex(para, r"(?i)books")
+
+
 if __name__ == "__main__":
     unittest.main()
