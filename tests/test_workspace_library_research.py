@@ -83,6 +83,8 @@ class TestTheSkillItself(unittest.TestCase):
     def test_the_description_carries_both_trigger_branches_and_names_the_library(self):
         desc = description()
         self.assertNotIn("\n", desc, "a single line, or a strict parser drops the skill")
+        # The gate loops over the branches, so an emptied tuple would assert nothing at all.
+        self.assertGreater(len(BRANCH_BOOK), 1, "branch 2 is checked by at least two patterns")
         self.assertRegex(desc, BRANCH_SURVEY, "branch 1: a survey or design needing a source")
         self.assertRegex(desc, r"(?i)first-party source", "branch 1: a first-party source")
         for pattern in BRANCH_BOOK:
@@ -92,9 +94,12 @@ class TestTheSkillItself(unittest.TestCase):
 
     def test_a_description_without_the_book_question_branch_is_rejected(self):
         # The book question is what keeps this skill firing on "find me a book on lakehouse
-        # formats" -- the branch design §4 gives as the reason it is model-invoked. A description
-        # that keeps only the survey branch has to fail the gate above, so this exercises the
-        # gate's own patterns rather than a copy of them: loosen one and this test fails too.
+        # formats" -- a reader with a book in mind and no words for it is the case no other
+        # research pointer covers, which is why this skill carries a description at all. A
+        # description that keeps only the survey branch has to fail the gate above, so this
+        # exercises the gate's own patterns rather than a copy of them: loosen one and this test
+        # fails too. An emptied tuple would make the loop below assert nothing, hence the guard.
+        self.assertGreater(len(BRANCH_BOOK), 1, "branch 2 is checked by at least two patterns")
         survey_only = ("Search the homelab's calibre library of books. Use when a survey or design "
                        "task needs a first-party source beside the repo and the web.")
         self.assertRegex(survey_only, BRANCH_SURVEY, "the survey branch alone is present")
@@ -161,6 +166,8 @@ class TestBookTextIsData(unittest.TestCase):
 
     def test_every_frame_the_live_tools_emit_is_named_with_its_marker(self):
         guard = section(body(), GUARD)
+        # The loop below is the whole check, so an emptied map would assert nothing at all.
+        self.assertTrue(FRAMES, "the frames the live tools emit are pinned")
         for frame, tool in FRAMES.items():
             with self.subTest(frame=frame, tool=tool):
                 self.assertIn(frame, guard, "an agent will meet this frame from %s" % tool)
