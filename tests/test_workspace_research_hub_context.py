@@ -176,10 +176,17 @@ class TestShippedCopies(unittest.TestCase):
             self.assertEqual(json.loads(build.split_frontmatter(text)[0][0].split(": ", 1)[1]), SKILL)
 
     def test_the_build_fails_when_this_skill_is_too_large(self):
-        with tempfile.TemporaryDirectory() as out, mock.patch.object(build, "SKILL_LIMIT", 200):
+        # finish_coder_agents is the build's size gate for a shipped skill, so run it over a tree
+        # holding this skill and nothing else: the failure can only come from this file, not from
+        # another skill that happens to cross the same limit first.
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(build, "SKILL_LIMIT", 200):
+            skill = Path(tmp) / "skills" / SKILL / "SKILL.md"
+            skill.parent.mkdir(parents=True)
+            build.write(str(skill), body())
             with self.assertRaises(SystemExit) as cm:
-                build.build("coder-agents", out)
-            self.assertIn("SKILL.md", str(cm.exception))
+                build.finish_coder_agents(tmp)
+            self.assertIn("skills/%s/SKILL.md" % SKILL, str(cm.exception))
+            self.assertIn("over 200", str(cm.exception))
 
 
 if __name__ == "__main__":
