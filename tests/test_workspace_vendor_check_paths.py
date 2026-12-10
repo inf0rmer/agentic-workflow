@@ -15,7 +15,9 @@ from test_workspace_vendor_check import ALPHA, VendorCase
 class TestHostileNames(VendorCase):
 
     def git_out(self, *args, inp=b""):
-        p = subprocess.run(["git", "-C", str(self.U), *args], input=inp, capture_output=True)
+        # The sandbox env carries the test identity, so commit-tree works on a machine
+        # with no git identity configured, as on the CI runners.
+        p = subprocess.run(["git", "-C", str(self.U), *args], input=inp, capture_output=True, env=self.sb.env)
         self.assertEqual(p.returncode, 0, p.stderr)
         return p.stdout.decode().strip()
 
