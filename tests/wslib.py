@@ -103,7 +103,7 @@ class Sandbox:
         self.scratch = self.tmp / "scratch"  # a plain, non-git, non-workspace dir
         self.scratch.mkdir()
         env = {k: v for k, v in os.environ.items()
-               if not k.startswith(("TEAM_", "GIT_")) and k not in ("OPENROUTER_API_KEY", "PWD", "OLDPWD")}
+               if not k.startswith(("TEAM_", "GIT_", "OPENCODE_", "CODER_MODEL_")) and k not in ("OPENROUTER_API_KEY", "PWD", "OLDPWD")}
         env.update({
             "HOME": str(self.home),
             "XDG_CONFIG_HOME": str(self.home / ".config"),

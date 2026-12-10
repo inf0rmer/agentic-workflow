@@ -7,7 +7,7 @@ These guides show you how to run a task through the agent team, from request to 
 | [Workflow](./workflow.md) | Pick a variant, and see what you approve at each step. |
 | [Workspaces](./workspaces.md) | Set up a task across one or more repos, then close it. |
 | [Watch an open PR](./pr-loop.md) | Keep a PR moving after it opens: poll, answer feedback, push fixes, and know when to stop. |
-| [Harnesses](./harnesses.md) | Build and install the workflow for Claude Code or Codex CLI. |
+| [Harnesses](./harnesses.md) | Build and install the workflow for Claude Code, Codex CLI, opencode or Coder Agents. |
 
 ## Start a task
 
@@ -27,7 +27,7 @@ team-guard workspace close payments
 ```
 
 `team-guard help` lists every command.
-After install, the tools live in `~/.claude/team/bin/` (Claude Code) or `~/.codex/team/bin/` (Codex).
+After install, the tools live in `~/.claude/team/bin/` (Claude Code), `~/.codex/team/bin/` (Codex) or `~/.config/opencode/team/bin/` (opencode).
 
 ## Key terms
 

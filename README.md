@@ -1,6 +1,6 @@
 # agentic-workflow
 
-An agent-team workflow for Claude Code, Codex CLI and Coder Agents. A lead session proposes a variant, an architect writes one design doc you approve, an engineer builds it with tests and code together, a fresh reviewer checks it and runs the real tools, and you review every PR before anything is pushed.
+An agent-team workflow for Claude Code, Codex CLI, opencode and Coder Agents. A lead session proposes a variant, an architect writes one design doc you approve, an engineer builds it with tests and code together, a fresh reviewer checks it and runs the real tools, and you review every PR before anything is pushed.
 
 The workflow is written once in a harness-neutral `core/` and rendered per harness into `dist/`. The aim is less paperwork and more checking against the real tools: reviews and real runs catch bugs, numbered requirements and locks did not.
 
@@ -116,11 +116,12 @@ tests/                    run.sh runs everything
 ./build.py claude-code && ./build.py codex && ./build.py coder-agents   # after editing core/ or an adapter
 adapters/claude-code/install.sh                                        # ~/.claude
 adapters/codex/install.sh                                              # ~/.codex and ~/.agents
+adapters/opencode/install.sh                                           # ~/.config/opencode (OPENCODE_MODEL_STRONG/_STANDARD/_FAST pick the models)
 CODER_MODEL_STRONG=<id> CODER_MODEL_STANDARD=<id> CODER_MODEL_FAST=<id> \
   adapters/coder-agents/install.sh                                     # ~/.coder, when the image is built
 ```
 
-Each installer backs up what it replaces. The Claude Code and Codex ones also run the tests first, retire files this build no longer ships (moved to the backup, never deleted), and remove the old `team-guard hook-…` entries from your settings. They leave a file in place, with a warning, if your settings or hooks still use it. The Coder Agents installer backs up and copies only, and touches no settings. If you used an earlier version, run `scripts/remove-old-git-hooks --scan ~/Code --dry-run` first, then again without `--dry-run`. Details are in [Harnesses](./docs/harnesses.md).
+Each installer backs up what it replaces. The Claude Code, Codex and opencode ones also run the tests first, retire files this build no longer ships (moved to the backup, never deleted), and the Claude Code and Codex ones remove the old `team-guard hook-…` entries from your settings (the opencode one only reads your `opencode.json`, never writes it). They leave a file in place, with a warning, if your settings or hooks still use it. The Coder Agents installer backs up and copies only, and touches no settings. If you used an earlier version, run `scripts/remove-old-git-hooks --scan ~/Code --dry-run` first, then again without `--dry-run`. Details are in [Harnesses](./docs/harnesses.md).
 
 ## Known limits
 

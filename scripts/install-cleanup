@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tidy a harness install after the new build has been copied in. Called by both installers.
 
-  scripts/install-cleanup --harness claude-code|codex --dest <dir> --skills <dir> --backup <dir> --dist <dir> --docs <dir>
+  scripts/install-cleanup --harness claude-code|codex|opencode --dest <dir> --skills <dir> --backup <dir> --dist <dir> --docs <dir>
                           [--settings <file>] [--rules <file>]
 
 It does three things, and never deletes anything:
@@ -14,6 +14,9 @@ It does three things, and never deletes anything:
    backing it up, and adds the one `team-guard` allow rule when it is missing. It exits 1 if a
    `team-guard hook-` entry is still there afterwards.
 3. Writes the new manifest.
+
+For opencode it does only steps 1 and 3: it edits no settings file and has no first-time list of
+old files. It reads opencode.json only to see whether something there still names a file.
 """
 import argparse
 import json
@@ -231,11 +234,13 @@ def main():
     a.settings_files = [a.settings] if a.settings else []
     if a.harness == "codex":
         a.settings_files.append(os.path.join(a.dest, "config.toml"))
+    elif a.harness == "opencode":
+        a.settings_files += [os.path.join(a.dest, "opencode.json"), os.path.join(a.dest, "opencode.jsonc")]
     else:
         a.settings_files.append(os.path.join(a.dest, "settings.local.json"))
     new = new_entries(a)
     old = read_manifest(a)
-    candidates = expand(a, old if old is not None else FIRST_TIME)
+    candidates = expand(a, old if old is not None else ([] if a.harness == "opencode" else FIRST_TIME))
     gone = [e for e in candidates if e not in set(new)]
     edit_settings(a)  # first: our own hook and allow entries must not count as something still using a file
     retire(a, gone)
