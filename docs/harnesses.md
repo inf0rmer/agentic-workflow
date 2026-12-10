@@ -1,6 +1,6 @@
 # Harnesses
 
-The workflow is written once in `core/` and rendered for each agent harness (Claude Code, Codex CLI and Coder Agents) by `build.py` through an adapter.
+The workflow is written once in `core/` and rendered for each agent harness (Claude Code, Codex CLI, opencode and Coder Agents) by `build.py` through an adapter.
 
 ```mermaid
 flowchart LR
@@ -52,6 +52,7 @@ Role prose in `core/roles/` has no frontmatter; the build generates it from `tea
 |---|---|---|
 | Claude Code | `dist/claude-code/agents/<role>.md` | YAML frontmatter with `name`, `model`, and `description`, followed by the prose |
 | Codex CLI | `dist/codex/agents/<role>.toml` | `name`, `description`, `model`, and `model_reasoning_effort`, with the prose in `developer_instructions` |
+| opencode | `dist/opencode/agents/<role>.md` | Single-line frontmatter: `description`, `mode: subagent`, a `model` placeholder per tier, and for the read-only role a one-line JSON `permissions` list |
 
 The build parses each TOML file before writing it, so it fails rather than ship a file Codex can't read.
 
@@ -162,6 +163,43 @@ adapters/codex/install.sh
 It installs `~/.codex/AGENTS.md`, `~/.codex/agents/<role>.toml`, the tools in `~/.codex/team/bin/`, and the skills in `~/.agents/skills/`.
 It also writes `~/.codex/rules/agentic-workflow.rules`, which lets `team-guard` run outside the sandbox, then cleans up as above.
 
+### Install for opencode
+
+```bash
+adapters/opencode/install.sh
+OPENCODE_MODEL_STRONG=bifrost/openrouter/qwen/qwen3.6-plus adapters/opencode/install.sh
+```
+
+It installs `AGENTS.md`, `agents/<role>.md`, `skills/` and `team/` (the tools and docs) into `${XDG_CONFIG_HOME:-~/.config}/opencode`, the directory opencode reads (`OPENCODE_HOME` changes it; opencode then needs `OPENCODE_CONFIG_DIR` set to the same path, and the installer says so), then cleans up as above. It edits no settings file.
+Copying `dist/opencode/agents` by hand does not work: the files hold a `REPLACE-WITH-OPENCODE-MODEL-*` placeholder per tier, and opencode silently drops every role file whose model it cannot read, so it would list none of the roles. Use the installer, which fills the models in and then asks `opencode debug agents` whether it sees every role (for example `opencode v2.5.1 sees 7 of 7 roles.`), naming any it does not.
+
+**Models.** Each role's tier comes from `core/team.json`. A tier's model is the install-time variable if set, else the default from `adapters/opencode/adapter.json`. A value may only use `A-Za-z0-9._:/@+-`, or the install stops before copying anything.
+
+| Tier | Roles | Default | Variable |
+|---|---|---|---|
+| `strong` | architect, researcher, reviewer, security-reviewer | `bifrost/openrouter/xiaomi/mimo-v2.6-pro` | `OPENCODE_MODEL_STRONG` |
+| `standard` | software-engineer, doc-writer, product-owner | `bifrost/homelab/qwen4-35b-a3b` | `OPENCODE_MODEL_STANDARD` |
+| `fast` | none today | `bifrost/homelab/qwen4-35b-a3b` | `OPENCODE_MODEL_FAST` |
+
+The lead is opencode's main session (its `build` agent). Its model comes from your own config (top-level `model`, or `agent.build.model`); the installer never sets it.
+
+**Overriding one role.** From lowest to highest precedence, as checked on opencode v2.4.5 and v2.5.1:
+
+1. `agent.<role>.model` in your global `~/.config/opencode/opencode.json`
+2. our role file in `~/.config/opencode/agents/<role>.md`
+3. a project's `opencode.json`
+4. `OPENCODE_CONFIG` and `OPENCODE_CONFIG_CONTENT`
+
+So the global config loses to our role file. To make it win, the installer reads (never writes) `agent.<role>.model` or `agents.<role>.model` from the global `opencode.json` and writes that role's file without a `model:` line, then prints `<role>: model from your opencode.json (<model>)`. It prints nothing else from that file, since it can hold credentials. Adding an override for another role later needs one reinstall. If `opencode.json` is not plain JSON, the installer warns once with the line and column and uses the tier models. It never reads `opencode.jsonc` (comments make it not plain JSON): if that file exists it warns once that per-role models in it are not read, so keep per-role models in `opencode.json`.
+
+**Checks after the install.** None of these fail the install; each prints a warning. opencode older than v2.4.5 (the floor, since the role files use the newer `permissions` list); a role opencode does not see; a model that `opencode models` does not list or that a role does not run on; and a shell rule in your permissions that would ask before, or refuse, `team-guard`. For the last one it prints the entry to add, after your other rules, under `permission` > `bash` in your `opencode.json` (create the block if you have none):
+
+```json
+"team-guard *": "allow"
+```
+
+opencode also reads `~/.claude/skills` and `~/.agents/skills`, so it sees the Claude Code and Codex copies of the same skills beside its own; they differ only in how one skill names another; opencode loads its own copy first (checked with `tdd`). It also reads `~/.claude/CLAUDE.md` beside `AGENTS.md`, so if you have installed the Claude Code build the lead sees the workflow text twice. opencode's `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` stops that, and `OPENCODE_DISABLE_CLAUDE_CODE_SKILLS=1` stops the skill copies; both are environment variables for your shell profile, and both also hide anything else of yours in those files. We have not tested what they change. `team-guard` runs from `PATH`, so `PATH` must find exactly one copy.
+
 ## Compare the harnesses
 
 | | Claude Code | Codex CLI |
@@ -184,7 +222,9 @@ Coder Agents differs from both:
 | Signing | None: commits stay unsigned and the lead says so in the PR description |
 | Human gates | The design doc and the diff go to crit-web: the agent publishes them with `crit share --org homelab --visibility organization` and posts the link, you comment there and reply `done` here, and the agent runs `crit fetch` and revises. Approval stays `approve design` in the chat. If `crit share` fails, the agent posts the content in the chat instead |
 
-Claude Code and Codex share the workspace and archive directories under `~/.agentic-workflow/`, so one team can mix them.
+On opencode the instructions are `~/.config/opencode/AGENTS.md`, each role is a subagent file with its own model, the lead's model follows your own config, no settings file is edited, and the read-only role carries `edit`, `webfetch`, `websearch` and `subagent` denials as a guard, not a wall, since it keeps the shell for the scanners.
+
+Claude Code, Codex and opencode share the workspace and archive directories under `~/.agentic-workflow/`, so one team can mix them.
 
 ## Install for Coder Agents
 
