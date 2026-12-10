@@ -1,0 +1,37 @@
+{
+  "harness": "opencode",
+  "models": {
+    "strong": "REPLACE-WITH-OPENCODE-MODEL-STRONG",
+    "standard": "REPLACE-WITH-OPENCODE-MODEL-STANDARD",
+    "fast": "REPLACE-WITH-OPENCODE-MODEL-FAST"
+  },
+  "default_models": {
+    "strong": "bifrost/openrouter/xiaomi/mimo-v2.6-pro",
+    "standard": "bifrost/homelab/qwen4-35b-a3b",
+    "fast": "bifrost/homelab/qwen4-35b-a3b"
+  },
+  "read_only_denied": [
+    "edit",
+    "webfetch",
+    "websearch",
+    "subagent"
+  ],
+  "vars": {
+    "team_intro": "For significant features or changes that are more than a few lines of code, run a structured multi-agent workflow. You are the lead: start each role as a subagent with the `subagent` tool (its agent ID is the role name) and wait for its report before moving to the next step.",
+    "docs": "~/.config/opencode/team/docs",
+    "instructions_file": "AGENTS.md",
+    "worktree_section": "**All agents share one workspace dir.** Before starting any agent, run `team-guard workspace new <feature>`, then `team-guard workspace attach <repo-path>` from the workspace dir for each repo the feature touches. Each attached worktree is on the same branch name in its repo. Start opencode from the workspace dir so every subagent inherits it as its working directory; each agent edits code inside `repos/<repo>/`, and the workflow artifacts stay in the workspace dir.",
+    "skill_call": "load the skill with the `skill` tool:",
+    "skill_sigil": "",
+    "role_files": "Role definitions are in `~/.config/opencode/agents/` (`<role>.md`). A project can override one with its own in `.opencode/agents/`.",
+    "child_guard": "",
+    "design_review": "Run `crit design.md` from the workspace so the human can comment (Crit renders the diagrams), or post the doc in chat. The architect revises from comments. The human approves in Crit, or replies `approve design` in chat.",
+    "human_gate": "**Human gate.** Show the human the draft and the full diff, test changes included. Nothing is pushed without approval.",
+    "ship": "After approval run `team-guard sign --base origin/<base branch>` in the workspace (with `TEAM_SANDBOX=1` it skips signing and the commits stay unsigned: say so in the PR draft; only the workspace image sets it, never set it yourself), push, and open the PR.",
+    "review_stop": ", the code review before any push",
+    "stop_count": "four",
+    "first_push": "The first push needs the human's approval. After that, sign a fix",
+    "security_stop": "stops the work before any push: the details stay in the workspace and the human decides."
+  },
+  "instructions_footer": ""
+}
