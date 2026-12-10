@@ -44,6 +44,11 @@ class BrokenPatch(Cannot):
     pass
 
 
+def safe_relpath(p):
+    """True for a path that is safe to join under a directory: relative, with no empty, '.' or '..' parts."""
+    return bool(p) and all(part not in ("", ".", "..") for part in p.split("/"))
+
+
 def git(repo, *args, check=True, inp=None):
     p = subprocess.run(["git", "-C", repo, *args], capture_output=True, input=inp)
     if check and p.returncode != 0:
@@ -66,6 +71,8 @@ def load_record(skills_dir):
     if not isinstance(sources, dict) or not sources:
         raise Cannot(f"{path}: sources must be a non-empty object")
     for sname, src in sources.items():
+        if not re.fullmatch(r"[a-z0-9-]+", sname):
+            raise Cannot(f"{path}: source name {sname!r} must match [a-z0-9-]+")
         if not isinstance(src, dict) or set(src) != SOURCE_KEYS:
             raise Cannot(f"{path}: source {sname!r} must have exactly the keys {', '.join(sorted(SOURCE_KEYS))}")
         if not isinstance(src["url"], str) or not src["url"] or not isinstance(src["license"], str) or not src["license"]:
@@ -78,8 +85,12 @@ def load_record(skills_dir):
     if not isinstance(skills, dict) or not skills:
         raise Cannot(f"{path}: skills must be a non-empty object")
     for name, e in skills.items():
+        if not re.fullmatch(r"[a-z0-9-]+", name):
+            raise Cannot(f"{path}: skill name {name!r} must match [a-z0-9-]+")
         if not isinstance(e, dict) or e.get("status") not in STATUSES or not isinstance(e.get("upstream_path"), str):
             raise Cannot(f"{path}: skill {name!r} needs an upstream_path and a status of as-is or patched")
+        if not safe_relpath(e["upstream_path"]):
+            raise Cannot(f"{path}: skill {name!r}: upstream path {e['upstream_path']!r} is not a safe relative path")
         if e.get("source") not in sources:
             raise Cannot(f"{path}: skill {name!r} names an unknown source {e.get('source')!r}")
         want = {"source", "upstream_path", "status"} | ({"patch"} if e["status"] == "patched" else set())
@@ -102,6 +113,8 @@ def blob(repo, sha, path):
 
 def write_upstream(repo, sha, path, dest):
     for f in tree_files(repo, sha, path):
+        if not safe_relpath(f):
+            raise Cannot(f"upstream path {path + '/' + f!r} is not a safe relative path")
         target = os.path.join(dest, path, f)
         os.makedirs(os.path.dirname(target), exist_ok=True)
         with open(target, "wb") as fh:
