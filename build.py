@@ -7,7 +7,7 @@
 core/instructions.md and core/roles/*.md use {{placeholders}} for anything that
 differs between harnesses; core/team.json gives each role a description and a
 model tier, and marks a read-only role, which Claude Code limits to the adapter's
-read_only_tools (Codex has no tool list, so the role's own text is its only guard). core/vars.json holds the default text for the placeholders about workspaces and signing
+read_only_tools (Codex has no tool list, so the role's own text is its only guard; opencode gets the adapter's read_only_denied actions as permission rules). core/vars.json holds the default text for the placeholders about workspaces and signing
 (the team-guard flow); adapters/<harness>/adapter.json maps tiers to models, fills the
 other placeholders and overrides any default. Output formats are chosen by the adapter's "harness" field.
 """
@@ -96,6 +96,25 @@ def build_codex(adapter, team, out):
         write(os.path.join(out, "agents", f"{name}.toml"), text)
 
 
+def build_opencode(adapter, team, out):
+    """opencode role files are markdown with single-line frontmatter. The model is a per-tier placeholder
+    that the installer fills in; a read-only role carries its permission rules as one line of JSON."""
+    vars_ = adapter["vars"]
+    write(os.path.join(out, "AGENTS.md"), instructions(adapter))
+    for name, role in team["roles"].items():
+        perms = ""
+        if role.get("access") == "read-only":
+            rules = [{"action": a, "resource": "*", "effect": "deny"} for a in adapter["read_only_denied"]]
+            perms = f"permissions: {json.dumps(rules)}\n"
+        frontmatter = (f"---\ndescription: {json.dumps(role['description'], ensure_ascii=False)}\nmode: subagent\n"
+                       f"model: {adapter['models'][role['tier']]}\n{perms}---\n")
+        text = frontmatter + render(load(f"core/roles/{name}.md"), vars_, name)
+        problems = frontmatter_problems(text, flow_keys=("permissions",))
+        if problems:
+            sys.exit(f"build: agents/{name}.md frontmatter: " + "; ".join(problems))
+        write(os.path.join(out, "agents", f"{name}.md"), text)
+
+
 def build_coder_agents(adapter, team, out):
     """Coder Agents has no agent-type files: each role becomes a skill that a spawned child reads first,
     and the lead learns each role's spawn type and model from a roster appended to AGENTS.md."""
@@ -140,8 +159,16 @@ def split_frontmatter(text):
     return head.split("\n")[1:], rest
 
 
-def value_problem(value):
-    """Why a strict YAML parser would reject this single-line value, or None."""
+def no_duplicate_keys(pairs):
+    keys = [k for k, _ in pairs]
+    if len(keys) != len(set(keys)):
+        raise ValueError("duplicate key")
+    return dict(pairs)
+
+
+def value_problem(value, flow_ok=False):
+    """Why a strict YAML parser would reject this single-line value, or None. A JSON flow value
+    ([...] or {...}) passes only when flow_ok, and only without duplicate keys."""
     if value.startswith('"'):
         try:
             json.loads(value)
@@ -152,6 +179,12 @@ def value_problem(value):
         if not re.fullmatch(r"'(?:[^']|'')*'", value):
             return "a single-quoted value that doesn't parse"
         return None
+    if flow_ok and value[:1] in "[{":
+        try:
+            json.loads(value, object_pairs_hook=no_duplicate_keys)  # JSON is a valid YAML flow value
+        except ValueError:
+            return "a flow value that isn't JSON without duplicate keys"
+        return None
     if value[:1] in "|>[{":
         return "a block or flow value, which this build can't check"
     if value.startswith(PLAIN_BAD_START) or ": " in value or value.endswith(":"):
@@ -159,9 +192,10 @@ def value_problem(value):
     return None
 
 
-def frontmatter_problems(text):
-    """Strict-YAML problems in a SKILL.md's frontmatter, as a list of messages. Coder parses
-    frontmatter strictly and silently drops a skill it can't parse."""
+def frontmatter_problems(text, flow_keys=()):
+    """Strict-YAML problems in a SKILL.md's or an opencode role file's frontmatter, as a list of
+    messages. Coder parses frontmatter strictly and silently drops a skill it can't parse; a key in
+    flow_keys may hold a JSON flow value."""
     parts = split_frontmatter(text)
     if parts is None:
         return ["no frontmatter"]
@@ -171,7 +205,7 @@ def frontmatter_problems(text):
         if not m:
             problems.append(f"line {line!r} is not a single-line 'key: value'")
             continue
-        why = value_problem(m.group(2)) if m.group(2) else "an empty value"
+        why = value_problem(m.group(2), m.group(1) in flow_keys) if m.group(2) else "an empty value"
         if why:
             problems.append(f"{m.group(1)}: {why}")
     return problems
@@ -206,7 +240,8 @@ def finish_coder_agents(out):
         write(path, text)
 
 
-BUILDERS = {"claude-code": build_claude_code, "codex": build_codex, "coder-agents": build_coder_agents}
+BUILDERS = {"claude-code": build_claude_code, "codex": build_codex, "coder-agents": build_coder_agents,
+            "opencode": build_opencode}
 
 
 def copy_skills(vars_, out):
