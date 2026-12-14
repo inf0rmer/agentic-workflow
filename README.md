@@ -70,7 +70,7 @@ The copies never auto-update. Each carries its `LICENSE` and a provenance line, 
 | `differential-review` | patched | the security reviewer, to review a diff |
 | `fp-check` | patched | the security reviewer, to try to disprove one finding |
 
-Two skills are ours rather than vendored. `research-hub-context` tells a chat to read the homelab's shared context from the Research Hub before starting work and to write durable facts back after it; its content lives in the hub, at `research.at.home` under the topic `agent-context`. `library-research` tells a chat to search our calibre shelf of books and cite what it takes by book and character range. Neither has an upstream, so neither carries a provenance line or upstream `LICENSE`.
+Three skills are ours rather than vendored. `research-hub-context` tells a chat to read the homelab's shared context from the Research Hub before starting work and to write durable facts back after it; its content lives in the hub, at `research.at.home` under the topic `agent-context`. `library-research` tells a chat to search our calibre shelf of books and cite what it takes by book and character range. `hub-memories` teaches the hub's memory routine: search the Research Hub's memories before working in a repo, service or project we own, record what a finished task taught as an episode, promote a memory only for a durable lesson, and correct or retire what proves false. None has an upstream, so none carries a provenance line or upstream `LICENSE`.
 
 ### Licenses
 

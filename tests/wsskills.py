@@ -40,12 +40,13 @@ SKILLS = {
 }
 SOURCE_OF = {d: "trailofbits" if d in ("differential-review", "fp-check") else "mattpocock" for d in SKILLS}
 # Skills this repository writes itself: no upstream, no provenance line, no upstream LICENSE.
-LOCAL = {"library-research", "research-hub-context"}
+LOCAL = {"library-research", "research-hub-context", "hub-memories"}
 ALL_DIRS = sorted(SKILLS)
 ALL_SHIPPED = sorted(set(ALL_DIRS) | LOCAL)
 FILES = {
     "library-research": {"SKILL.md"},
     "research-hub-context": {"SKILL.md"},
+    "hub-memories": {"SKILL.md"},
     "grilling": {"SKILL.md", "LICENSE", "agents/openai.yaml"},
     "writing-for-agents": {"SKILL.md", "LICENSE", "agents/openai.yaml", "SKILL-MECHANICS.md"},
     "handoff": {"SKILL.md", "LICENSE", "agents/openai.yaml"},
