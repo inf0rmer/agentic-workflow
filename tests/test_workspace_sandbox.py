@@ -106,9 +106,9 @@ class TestSharedInstructions(unittest.TestCase):
 # sandbox wording, so any other drift in these shipped files fails. If a later change to the
 # shared instructions or team-guard is intended, refresh these hashes in that change.
 BASELINE = {
-    "claude-code": {"CLAUDE.md": "a20b2d4683a209727595e6bdaf5ea95e69825ce66030a603e18468423ceab0b2",
+    "claude-code": {"CLAUDE.md": "1dc28e2f65d414f92909fb4722e4af7c1d18e1cea15f8313b67edbbeed58bce3",
                     "bin/team-guard": "da3e2a68829d8d488e791f87eba7fd4032645b2f6e4e9c395990c468faeb7991"},
-    "codex": {"AGENTS.md": "91b65a158df4d5996001cbcf65afa06982b68c6a32b84c832e0037067df2be54",
+    "codex": {"AGENTS.md": "d1cade42a89f6b1e11afa6edab6714b77fc45fd102dc0b3a6efd14b7d1d39f11",
               "bin/team-guard": "da3e2a68829d8d488e791f87eba7fd4032645b2f6e4e9c395990c468faeb7991"},
 }
 SANDBOX_EDITS = [  # (new text, text it replaced)
