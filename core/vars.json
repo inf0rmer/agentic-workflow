@@ -10,5 +10,10 @@
   "workspace_fallback": "If `team-guard workspace-path` fails because there is no workspace, use `git rev-parse --absolute-git-dir` instead, never the working tree.",
   "re_sign": " The lead re-signs once, after the human approves.",
   "fix_push": " with `team-guard sign --base origin/<PR branch>` (with `TEAM_SANDBOX=1` it skips and the commits stay unsigned) and push it with a plain `git push`.",
-  "build_where": "the attached worktrees"
+  "build_where": "the attached worktrees",
+  "pr_intro": "Watch it (below) until it is merged.",
+  "pr_heading": "Watching the open PR",
+  "pr_model": "keep watching it until it is merged or closed.",
+  "pr_cadence": "Every 2 minutes poll status checks, review threads, conversation comments and review summaries.",
+  "pr_tail": ", and keep watching for comments"
 }

@@ -39,6 +39,11 @@
     "workspace_fallback": "If your prompt gave no workspace dir, use `git rev-parse --absolute-git-dir` instead, never the working tree.",
     "re_sign": "",
     "fix_push": " with a plain `git push`.",
-    "build_where": "the repo clones"
+    "build_where": "the repo clones",
+    "pr_intro": "Answer each ping with one bounded sweep (below).",
+    "pr_heading": "The open PR",
+    "pr_model": "end your turn: never promise to watch it, poll in the background, or wait for events.",
+    "pr_cadence": "Each time the human pings the chat with feedback (new review comments, failing checks), do one bounded sweep: poll status checks, review threads, conversation comments and review summaries once.",
+    "pr_tail": ""
   }
 }

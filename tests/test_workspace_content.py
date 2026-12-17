@@ -141,6 +141,16 @@ class TestAdapters(ContentCase):
                 data = json.loads(text(ROOT / "adapters" / harness / "adapter.json"))
                 self.assertEqual(set(data["vars"]) - used, set())
 
+    def test_the_coder_agents_adapter_defines_the_pr_loop_placeholders(self):
+        import json
+        names = {"pr_intro", "pr_heading", "pr_model", "pr_cadence", "pr_tail"}
+        used = set(re.findall(r"\{\{([a-z_]+)\}\}", text(CORE / "instructions.md")))
+        self.assertEqual(names - used, set(), "carved placeholders the core must use")
+        adapter = json.loads(text(ROOT / "adapters" / "coder-agents" / "adapter.json"))
+        self.assertEqual(names - set(adapter["vars"]), set(), "coder-agents must override all five")
+        defaults = json.loads(text(CORE / "vars.json"))
+        self.assertEqual(names - set(defaults), set(), "every carve needs a default so the other harnesses still render")
+
 
 class TestBuild(ContentCase):
 
