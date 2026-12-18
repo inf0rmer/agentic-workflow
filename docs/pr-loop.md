@@ -1,11 +1,11 @@
 # Watch an open PR
 
-After the lead opens a PR, it keeps watching it until it is merged or closed.
+After the lead opens a PR, it answers feedback until the PR is merged or closed.
 Each poll looks for new feedback, answers it, and pushes fixes within the limits below.
 
 ## What the lead polls
 
-Every 2 minutes the lead checks four sources.
+Each poll checks four sources.
 A new item from any of them is feedback to address, if its author counts (see below).
 
 - Status checks: `gh pr checks <n>` exits 8 while checks are pending and 1 when one has failed.
@@ -45,15 +45,22 @@ If a fix changes scope (new behavior or a changed interface), the lead stops and
 The same goes for a fix that touches security (authentication, authorization, secrets, crypto, input validation, or anything that looks like a vulnerability fix): the lead asks the human before pushing.
 
 If a check still fails after two fix attempts, or the failure is outside the change (flaky, infra, missing secret), the lead stops fixing.
-It reports the check name, a log excerpt and what it tried, and keeps watching for comments.
+It reports the check name, a log excerpt and what it tried, and keeps answering new feedback.
 
 ## Caps
 
 Claude Code: 4 hours of waiting and 10 fix pushes per PR.
 Codex: 10 fix pushes only, since it checks once per turn.
+Coder Agents: 10 fix pushes per PR; no waiting cap, since it sweeps once per ping.
 At a cap the lead reports and waits for the human.
 
 ## Claude Code and Codex
 
 In Claude Code the lead polls in the background and re-arms the poll when it ends.
 In Codex the lead does one check per turn, and the human re-prompts it to check again.
+
+## Coder Agents
+
+A Coder Agents chat is turn-based: it runs when prompted and goes idle once its reply is posted, and nothing wakes an idle chat. So the lead never watches the PR, never polls in the background, and never promises to. After opening the PR it says in one line that the PR is ready for review and ends its turn.
+
+Each time you ping the chat — new review comments, failing checks — the lead does one bounded sweep: it polls the four sources above once, replies on every thread, and pushes a fix or explains why not, under the fix rules above. Then it ends its turn again. A sweep that finds the PR merged or closed ends the loop: the lead turns `followups.md` into issues and tidies the workspace dir. At a cap it reports and waits for you.
